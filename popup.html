@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Manga Translator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700&family=DM+Sans:wght@400;500&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:#0f0f13; --bg2:#17171e; --bg3:#1f1f28;
+    --border:rgba(255,255,255,0.08);
+    --text:#e8e6f0; --muted:rgba(232,230,240,0.5);
+    --accent:#7c6ff7; --accent-l:#a89fff; --accent-dim:rgba(124,111,247,0.18);
+    --green:#4ade80; --red:#f87171; --amber:#fbbf24;
+  }
+  body { width:300px; background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; font-size:13px; }
+
+  .header { padding:14px 16px 12px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+  .logo { display:flex; align-items:center; gap:9px; }
+  .logo-icon { width:28px; height:28px; background:var(--accent-dim); border:1px solid rgba(124,111,247,0.3); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:14px; }
+  .logo-name { font-family:'Syne',sans-serif; font-size:14px; }
+  .logo-sub { font-size:10px; color:var(--muted); display:block; margin-top:-2px; }
+  .icon-btn { background:none; border:1px solid var(--border); color:var(--muted); border-radius:7px; width:28px; height:28px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:13px; transition:all 0.15s; }
+  .icon-btn:hover { border-color:rgba(255,255,255,0.14); color:var(--text); }
+
+  .status { display:flex; align-items:center; gap:8px; padding:9px 16px; background:var(--bg2); border-bottom:1px solid var(--border); font-size:12px; color:var(--muted); }
+  .dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+  .dot-checking { background:var(--amber); animation:blink 1s ease infinite; }
+  .dot-online { background:var(--green); box-shadow:0 0 6px rgba(74,222,128,0.5); }
+  .dot-offline { background:var(--red); }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.35} }
+  .status-text { flex:1; }
+  .recheck { background:none; border:none; color:var(--accent-l); font-size:11px; cursor:pointer; padding:0; text-decoration:underline; text-underline-offset:2px; }
+
+  .offline-hint { margin:12px 16px 0; background:rgba(248,113,113,0.07); border:1px solid rgba(248,113,113,0.18); border-radius:8px; padding:10px 12px; font-size:11px; color:var(--muted); line-height:1.6; }
+  .offline-hint strong { color:#f87171; display:block; margin-bottom:3px; font-size:12px; }
+  .offline-hint code { background:rgba(255,255,255,0.07); border-radius:3px; padding:1px 5px; font-family:monospace; color:var(--accent-l); }
+
+  /* LLM warning banner */
+  .llm-warn { margin:10px 16px 0; background:rgba(251,191,36,0.08); border:1px solid rgba(251,191,36,0.22); border-radius:8px; padding:9px 12px; font-size:11px; color:var(--muted); line-height:1.5; }
+  .llm-warn strong { color:var(--amber); display:block; margin-bottom:2px; }
+
+  .actions { padding:12px 16px; display:flex; flex-direction:column; gap:7px; }
+  .btn { width:100%; padding:9px 14px; border-radius:9px; border:none; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500; cursor:pointer; transition:all 0.15s; display:flex; align-items:center; gap:9px; }
+  .btn:disabled { opacity:0.4; cursor:not-allowed; }
+  .btn-primary { background:var(--accent); color:#fff; }
+  .btn-primary:not(:disabled):hover { background:#6c5fe6; transform:translateY(-1px); }
+  .btn-secondary { background:var(--bg3); color:var(--text); border:1px solid var(--border); }
+  .btn-secondary:not(:disabled):hover { border-color:rgba(255,255,255,0.14); }
+  .btn-icon { font-size:15px; flex-shrink:0; }
+  .btn-label { flex:1; text-align:left; }
+
+  .section { padding:0 16px 12px; border-top:1px solid var(--border); }
+  .section-label { font-size:10px; font-weight:600; color:var(--muted); letter-spacing:0.06em; text-transform:uppercase; padding:10px 0 6px; }
+
+  /* LLM status row */
+  .llm-row { display:flex; align-items:center; gap:8px; }
+  .llm-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; background:var(--muted); }
+  .llm-dot.loaded { background:var(--green); }
+  .llm-dot.loading { background:var(--amber); animation:blink 1s ease infinite; }
+  .llm-name { flex:1; font-size:11px; font-family:monospace; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .llm-name.none { color:var(--muted); font-family:'DM Sans',sans-serif; }
+
+  .log-wrap { padding:0 16px 12px; border-top:1px solid var(--border); }
+  .log { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:11px; color:var(--muted); min-height:28px; font-family:monospace; line-height:1.6; }
+  .log .ok   { color:var(--green); }
+  .log .err  { color:var(--red); }
+  .log .info { color:var(--accent-l); }
+
+  .footer { padding:8px 16px; border-top:1px solid var(--border); display:flex; justify-content:space-between; }
+  .footer-btn { background:none; border:none; color:var(--muted); font-size:11px; cursor:pointer; padding:0; font-family:'DM Sans',sans-serif; transition:color 0.15s; }
+  .footer-btn:hover { color:var(--accent-l); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">漫</div>
+    <div>
+      <div class="logo-name">Manga Translator</div>
+      <span class="logo-sub">v0.1 beta · Powered by Koharu</span>
+    </div>
+  </div>
+  <button class="icon-btn" id="settingsBtn" title="Settings">⚙</button>
+</div>
+
+<div class="status">
+  <div class="dot dot-checking" id="dot"></div>
+  <span class="status-text" id="statusText">Checking Koharu…</span>
+  <button class="recheck" id="recheckBtn">retry</button>
+</div>
+
+<div id="offlineHint" class="offline-hint" style="display:none">
+  <strong>Koharu not running</strong>
+  Start it in headless mode:<br>
+  <code>koharu.exe --headless --port 4000</code>
+</div>
+
+<div id="llmWarn" class="llm-warn" style="display:none">
+  <strong>No LLM loaded</strong>
+  Open Settings to load a translation model — translation won't work without one.
+</div>
+
+<div class="actions">
+  <button class="btn btn-primary" id="translateBtn" disabled>
+    <span class="btn-icon">⚡</span>
+    <span class="btn-label">Translate page images</span>
+  </button>
+  <button class="btn btn-secondary" id="clearBtn" disabled>
+    <span class="btn-icon">✕</span>
+    <span class="btn-label">Clear translations</span>
+  </button>
+</div>
+
+<div class="section">
+  <div class="section-label">Translation model</div>
+  <div class="llm-row">
+    <div class="llm-dot" id="llmDot"></div>
+    <span class="llm-name none" id="llmName">No model loaded</span>
+    <button class="footer-btn" id="loadLlmBtn">load model</button>
+  </div>
+</div>
+
+<div class="section" id="vramSection" style="display:none">
+  <div class="section-label">VRAM</div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+    <span style="font-size:11px;color:var(--muted);line-height:1.4">Free VRAM after each translation</span>
+    <label style="display:flex;align-items:center;gap:6px;cursor:pointer;flex-shrink:0">
+      <input type="checkbox" id="vramToggle" style="width:14px;height:14px;accent-color:var(--accent);cursor:pointer">
+      <span style="font-size:11px;color:var(--muted)" id="vramToggleLabel">Off</span>
+    </label>
+  </div>
+</div>
+
+<div class="log-wrap">
+  <div class="section-label" style="padding-top:10px">Activity</div>
+  <div class="log" id="log">Ready.</div>
+</div>
+
+<div class="footer">
+  <button class="footer-btn" id="openSettings">Settings</button>
+  <button class="footer-btn" id="helpBtn">Setup guide</button>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>

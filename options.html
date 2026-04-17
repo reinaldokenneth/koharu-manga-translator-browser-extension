@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Manga Translator — Settings</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@600;700&family=DM+Sans:wght@400;500&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:#0d0d11; --bg2:#15151c; --bg3:#1c1c26;
+    --border:rgba(255,255,255,0.07); --border-h:rgba(255,255,255,0.13);
+    --text:#e8e6f0; --muted:rgba(232,230,240,0.5);
+    --accent:#7c6ff7; --accent-l:#a89fff; --accent-dim:rgba(124,111,247,0.12);
+    --green:#4ade80; --red:#f87171; --amber:#fbbf24;
+  }
+  body { background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; font-size:14px; line-height:1.6; min-height:100vh; }
+  .page { max-width:660px; margin:0 auto; padding:36px 24px 80px; }
+  .page-header { display:flex; align-items:center; gap:14px; margin-bottom:32px; }
+  .page-logo { width:40px; height:40px; background:var(--accent-dim); border:1px solid rgba(124,111,247,0.25); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; }
+  .page-title { font-family:'Syne',sans-serif; font-size:20px; font-weight:700; }
+  .page-sub { font-size:12px; color:var(--muted); }
+  .card { background:var(--bg2); border:1px solid var(--border); border-radius:14px; padding:22px; margin-bottom:18px; }
+  .card-title { font-family:'Syne',sans-serif; font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.07em; margin-bottom:18px; }
+  .status-row { display:flex; align-items:center; gap:8px; padding:9px 12px; background:var(--bg3); border:1px solid var(--border); border-radius:8px; margin-bottom:16px; font-size:12px; }
+  .dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+  .dot-green { background:var(--green); box-shadow:0 0 6px rgba(74,222,128,0.4); }
+  .dot-red { background:var(--red); }
+  .dot-amber { background:var(--amber); animation:blink 1s ease infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .form-row { display:grid; grid-template-columns:190px 1fr; align-items:start; gap:14px; padding:11px 0; border-bottom:1px solid var(--border); }
+  .form-row:last-child { border-bottom:none; padding-bottom:0; }
+  .form-row:first-of-type { padding-top:0; }
+  .form-label { font-size:13px; font-weight:500; padding-top:2px; }
+  .form-hint { font-size:11px; color:var(--muted); margin-top:2px; }
+  .ctrl { background:var(--bg3); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:8px 11px; font-size:13px; font-family:'DM Sans',sans-serif; width:100%; transition:border-color 0.15s; }
+  .ctrl:focus { outline:none; border-color:var(--accent); }
+  /* Toggle switch */
+  .toggle-wrap { display:flex; align-items:center; cursor:pointer; padding-top:4px; flex-shrink:0; }
+  .toggle-input { position:absolute; opacity:0; width:0; height:0; }
+  .toggle-track { position:relative; width:36px; height:20px; background:var(--bg3); border:1px solid var(--border); border-radius:100px; transition:all 0.2s; flex-shrink:0; }
+  .toggle-input:checked + .toggle-track { background:var(--accent); border-color:var(--accent); }
+  .toggle-thumb { position:absolute; top:2px; left:2px; width:14px; height:14px; background:#fff; border-radius:50%; transition:transform 0.2s; box-shadow:0 1px 3px rgba(0,0,0,0.3); }
+  .toggle-input:checked + .toggle-track .toggle-thumb { transform:translateX(16px); }
+
+  select.ctrl { appearance:none; cursor:pointer; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='rgba(255,255,255,0.3)' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 11px center; padding-right:30px; }
+
+  /* LLM current */
+  .llm-current { display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--bg3); border:1px solid var(--border); border-radius:8px; margin-bottom:16px; }
+  .llm-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; background:var(--muted); }
+  .llm-dot.loaded  { background:var(--green); box-shadow:0 0 5px rgba(74,222,128,0.4); }
+  .llm-dot.loading { background:var(--amber); animation:blink 1s ease infinite; }
+  .llm-current-name { flex:1; font-size:12px; font-family:monospace; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .llm-current-name.none { font-family:'DM Sans',sans-serif; color:var(--muted); font-size:13px; }
+  .sm-btn { background:none; border:1px solid var(--border); color:var(--muted); border-radius:6px; padding:4px 10px; font-size:11px; font-family:'DM Sans',sans-serif; cursor:pointer; transition:all 0.15s; white-space:nowrap; }
+  .sm-btn:hover { border-color:var(--red); color:var(--red); }
+
+  /* Catalog */
+  .group-label { font-size:11px; font-weight:600; color:var(--muted); letter-spacing:0.05em; text-transform:uppercase; margin:14px 0 8px; }
+  .group-label:first-child { margin-top:0; }
+  .model-row { display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--bg3); border:1px solid var(--border); border-radius:8px; margin-bottom:6px; transition:border-color 0.15s; }
+  .model-row.active { border-color:rgba(124,111,247,0.5); background:var(--accent-dim); }
+  .model-info { flex:1; min-width:0; }
+  .model-name { font-size:12px; font-family:monospace; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .model-meta { font-size:11px; color:var(--muted); margin-top:1px; }
+  .badge { font-size:10px; font-weight:600; padding:2px 7px; border-radius:100px; white-space:nowrap; flex-shrink:0; }
+  .badge-local    { background:rgba(124,111,247,0.15); color:var(--accent-l); border:1px solid rgba(124,111,247,0.25); }
+  .badge-provider { background:rgba(251,191,36,0.12); color:var(--amber); border:1px solid rgba(251,191,36,0.25); }
+  .badge-disk     { background:rgba(74,222,128,0.1); color:#4ade80; border:1px solid rgba(74,222,128,0.2); }
+  .load-btn { background:var(--accent-dim); border:1px solid rgba(124,111,247,0.3); color:var(--accent-l); border-radius:6px; padding:5px 12px; font-size:12px; font-family:'DM Sans',sans-serif; cursor:pointer; transition:all 0.15s; white-space:nowrap; flex-shrink:0; }
+  .load-btn:hover { background:rgba(124,111,247,0.25); }
+  .load-btn:disabled { opacity:0.5; cursor:not-allowed; }
+  .load-btn.is-active { background:transparent; border-color:rgba(74,222,128,0.3); color:#4ade80; cursor:default; pointer-events:none; }
+
+  /* Setup steps */
+  .steps { display:flex; flex-direction:column; gap:12px; }
+  .step { display:flex; gap:12px; align-items:flex-start; }
+  .step-num { width:22px; height:22px; border-radius:50%; background:var(--accent-dim); border:1px solid rgba(124,111,247,0.3); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; color:var(--accent-l); flex-shrink:0; margin-top:2px; }
+  .step-text { font-size:13px; color:var(--muted); line-height:1.5; }
+  .step-text strong { color:var(--text); }
+  code { background:var(--bg3); border:1px solid var(--border); border-radius:4px; padding:1px 6px; font-size:11px; font-family:monospace; color:var(--accent-l); cursor:pointer; user-select:all; }
+  a { color:var(--accent-l); text-decoration:none; }
+
+  .save-row { display:flex; align-items:center; gap:14px; margin-top:6px; }
+  .btn-save { background:var(--accent); color:#fff; border:none; border-radius:10px; padding:10px 26px; font-size:14px; font-weight:500; font-family:'DM Sans',sans-serif; cursor:pointer; transition:background 0.15s; }
+  .btn-save:hover { background:#6c5fe6; }
+  .save-ok { font-size:13px; color:var(--green); opacity:0; transition:opacity 0.3s; }
+  .save-ok.show { opacity:1; }
+  .copied-toast { position:fixed; bottom:24px; right:24px; background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:8px 14px; font-size:12px; color:var(--green); opacity:0; transition:opacity 0.2s; pointer-events:none; }
+  .copied-toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="page-header">
+    <div class="page-logo">漫</div>
+    <div>
+      <div class="page-title">Manga Translator</div>
+      <div class="page-sub">Settings · Koharu headless · fully local</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Setup guide</div>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div>
+        <div class="step-text"><strong>Download Koharu</strong> from <a href="https://github.com/mayocream/koharu/releases" target="_blank">github.com/mayocream/koharu/releases</a></div>
+      </div>
+      <div class="step"><div class="step-num">2</div>
+        <div class="step-text"><strong>Run headless</strong> — vision models auto-download on first run:<br>
+          <code data-copy="koharu.exe --headless --port 4000" style="margin-top:5px;display:inline-block">koharu.exe --headless --port 4000</code>
+        </div>
+      </div>
+      <div class="step"><div class="step-num">3</div>
+        <div class="step-text"><strong>Load a translation model</strong> in the LLM section below, then translate away.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Connection</div>
+    <div class="status-row">
+      <div class="dot dot-amber" id="connDot"></div>
+      <span id="connText" style="flex:1;font-size:12px">Checking…</span>
+      <button class="sm-btn" id="recheckBtn" style="color:var(--muted);border-color:var(--border)">recheck</button>
+    </div>
+    <div class="form-row">
+      <div><div class="form-label">Koharu URL</div><div class="form-hint">Default: 127.0.0.1:4000</div></div>
+      <input class="ctrl" type="text" id="koharuUrl" value="http://127.0.0.1:4000">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Translation settings</div>
+    <div class="form-row">
+      <div><div class="form-label">Target language</div><div class="form-hint">Translate into this language</div></div>
+      <select class="ctrl" id="language">
+        <option>English</option><option>Spanish</option><option>French</option>
+        <option>German</option><option>Portuguese</option><option>Italian</option>
+        <option>Russian</option><option>Korean</option>
+        <option>Chinese (Simplified)</option><option>Chinese (Traditional)</option>
+        <option>Indonesian</option><option>Thai</option><option>Vietnamese</option><option>Arabic</option>
+      </select>
+      <div class="form-row">
+        <div>
+          <div class="form-label">Unload LLM after translate</div>
+          <div class="form-hint">Frees VRAM after each page — reload before next translation</div>
+        </div>
+        <label class="toggle-wrap">
+          <input type="checkbox" id="unloadAfter" class="toggle-input">
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Translation model (LLM)</div>
+
+    <div class="llm-current">
+      <div class="llm-dot" id="llmDot"></div>
+      <span class="llm-current-name none" id="llmCurrentName">No model loaded</span>
+      <button class="sm-btn" id="unloadBtn" style="display:none">Unload</button>
+    </div>
+
+    <div id="catalogWrap">
+      <p style="font-size:12px;color:var(--muted)">Connect to Koharu to see available models.</p>
+    </div>
+  </div>
+
+  <div class="save-row">
+    <button class="btn-save" id="saveBtn">Save settings</button>
+    <span class="save-ok" id="saveOk">✓ Saved</span>
+  </div>
+</div>
+<div class="copied-toast" id="toast">✓ Copied</div>
+<script src="options.js"></script>
+</body>
+</html>
